@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
 class PantallaEj3 extends StatefulWidget {
   const PantallaEj3({super.key});
@@ -10,57 +8,49 @@ class PantallaEj3 extends StatefulWidget {
 }
 
 class _PantallaEj3State extends State<PantallaEj3> {
-  List _platillos = [];
-  bool _cargando = true;
+  final _profCtrl = TextEditingController();
+  final _densCtrl = TextEditingController();
+  final _gravCtrl = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    _cargarDatos();
-  }
+  void _calcular() {
+    final prof = double.tryParse(_profCtrl.text);
+    // Densidad opcional → por defecto agua = 1000 kg/m³
+    final dens = double.tryParse(_densCtrl.text) ?? 1000.0;
+    // Gravedad opcional → por defecto 9.8 m/s²
+    final grav = double.tryParse(_gravCtrl.text) ?? 9.8;
 
-  Future<void> _cargarDatos() async {
-    final url = Uri.parse('https://jritsqmet.github.io/web-api/menu2.json');
-    final response = await http.get(url);
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      setState(() {
-        _platillos = data['platillos'];
-        _cargando = false;
-      });
+    if (prof == null) return;
+
+    // Si la profundidad es negativa → alert
+    if (prof < 0) {
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: const Text('Error'),
+          content: const Text('La profundidad no puede ser negativa'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+      return;
     }
-  }
 
-  void _mostrarDetalle(Map platillo) {
+    // Fórmula: P = densidad * gravedad * profundidad
+    final presion = dens * grav * prof;
+
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: Text(platillo['nombre'] ?? ''),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-  
-              if (platillo['imagen'] != null)
-                Image.network(
-                  platillo['imagen'],
-                  height: 150,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, e, s) => const Icon(Icons.restaurant, size: 60),
-                ),
-              const SizedBox(height: 8),
-              Text('Región: ${platillo['region'] ?? 'N/A'}'),
-              Text('Precio: \$${platillo['precio']?['real'] ?? 'N/A'}'),
-              Text('Descripción: ${platillo['descripcion'] ?? 'N/A'}'),
-            ],
-          ),
-        ),
+        title: const Text('Resultado'),
+        content: Text('P = ${presion.toStringAsFixed(2)} Pa'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cerrar'),
+            child: const Text('OK'),
           ),
         ],
       ),
@@ -69,34 +59,49 @@ class _PantallaEj3State extends State<PantallaEj3> {
 
   @override
   Widget build(BuildContext context) {
-    if (_cargando) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    return ListView.builder(
-      itemCount: _platillos.length,
-      itemBuilder: (context, i) {
-        final platillo = _platillos[i] as Map;
-        return ListTile(
-          // Imagen
-          leading: platillo['imagen'] != null
-              ? Image.network(
-                  platillo['imagen'],
-                  width: 60,
-                  height: 60,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, e, s) => const Icon(Icons.restaurant),
-                )
-              : const Icon(Icons.restaurant),
-    
-          title: Text(platillo['nombre'] ?? 'Sin nombre'),
-          //  alert
-          subtitle: GestureDetector(
-            onTap: () => _mostrarDetalle(platillo),
-            child: const Text('Ver detalle'),
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text('Presión en un Líquido'),
+          const SizedBox(height: 16),
+          // Profundidad
+          TextField(
+            controller: _profCtrl,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Profundidad (metros)',
+              hintText: 'Ej: 10',
+            ),
           ),
-        );
-      },
+          const SizedBox(height: 12),
+          // Densidad opcional
+          TextField(
+            controller: _densCtrl,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Densidad (kg/m³) — opcional',
+              hintText: 'Por defecto: 1000',
+            ),
+          ),
+          const SizedBox(height: 12),
+          // Gravedad opcional
+          TextField(
+            controller: _gravCtrl,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Gravedad (m/s²) — opcional',
+              hintText: 'Por defecto: 9.8',
+            ),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: _calcular,
+            child: const Text('Calcular'),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'screens/pantalla_ej1.dart';
 import 'screens/pantalla_ej2.dart';
 import 'screens/pantalla_ej3.dart';
+import 'screens/pantalla_ej4.dart';
 
 void main() {
   runApp(const MyApp());
@@ -30,9 +31,10 @@ class _MainScreenState extends State<MainScreen> {
   int _tab = 0;
 
   final List<Widget> _pantallas = const [
-    PantallaEj1(),
-    PantallaEj2(),
-    PantallaEj3(),
+    PantallaEj1(), // Pregunta 1 - PAM
+    PantallaEj2(), // Pregunta 2 - Goteo IV
+    PantallaEj3(), // Pregunta 3 - Presión en líquido
+    PantallaEj4(), // Pregunta 4 - Lista comida
   ];
 
   void _mostrarInfo() {
@@ -72,6 +74,7 @@ class _MainScreenState extends State<MainScreen> {
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.favorite), label: 'PAM'),
           BottomNavigationBarItem(icon: Icon(Icons.water_drop), label: 'Goteo'),
+          BottomNavigationBarItem(icon: Icon(Icons.waves), label: 'Presión'),
           BottomNavigationBarItem(icon: Icon(Icons.restaurant_menu), label: 'Comida'),
         ],
       ),
