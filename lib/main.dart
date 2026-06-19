@@ -71,6 +71,7 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _tab,
         onTap: (i) => setState(() => _tab = i),
+        type: BottomNavigationBarType.fixed,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.favorite), label: 'PAM'),
           BottomNavigationBarItem(icon: Icon(Icons.water_drop), label: 'Goteo'),
