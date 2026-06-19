@@ -57,7 +57,7 @@ class _PantallaEj2State extends State<PantallaEj2> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        // imagen de fondoo
+        // imagen de fondo
         Positioned.fill(
           child: Image.asset('assets/fondo.jpg', fit: BoxFit.cover),
         ),
